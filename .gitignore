@@ -24,3 +24,6 @@ tests/.wheel_cache/
 .vscode/settings.json
 tp3d-translation-audit.ods
 *.bak
+
+# Order pipeline output (contains customer names/locations)
+/out/
