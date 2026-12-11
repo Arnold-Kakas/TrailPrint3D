@@ -13,10 +13,10 @@ Works with the **free** TrailPrint3D build.
 
 ```powershell
 # 1. check orders only (fast, no Blender)
-python order_pipeline/run_orders.py orders.csv --products products.json --validate-only
+python order_pipeline/run_orders.py orders.csv --products products/catalog.json --validate-only
 
 # 2. generate
-python order_pipeline/run_orders.py orders.csv --products products.json --out out `
+python order_pipeline/run_orders.py orders.csv --products products/catalog.json --out out `
   --blender "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 ```
 
@@ -27,7 +27,8 @@ TrailPrint3D must be installed and enabled in that Blender. Install the
 [3MF addon](https://github.com/Clonephaze/3MF-Blender-Add-on---Maintained) too,
 or you get loose STL/OBJ files instead of one multi-colour 3MF per order.
 
-Options: `--only ORDER_ID` (repeatable), `--skip-review`, `--timeout SECONDS`.
+Options: `--only ORDER_ID` (repeatable), `--skip-review`, `--timeout SECONDS`,
+`--listing-photos` (studio renders for listings, see `../products/README.md`), `--quick`.
 
 ## Output
 
@@ -60,15 +61,15 @@ Short links (`maps.app.goo.gl/...`) are rejected: they need a web request to
 resolve. Ask buyers in the listing to *right-click the spot in Google Maps and
 paste the numbers that appear*.
 
-## products.json
+## products/catalog.json
 
-One entry per listing or variation; see `products.example.json`.
+One entry per listing or variation; see `../products/catalog.json`.
 
 | key | meaning |
 |---|---|
 | `type` | `location` or `gpx` |
 | `shape` | location: `HEXAGON` `SQUARE` `CIRCLE` `OCTAGON` `SVG`; gpx adds `ELLIPSE` `HEART` |
-| `svg_file` | outline for `SVG` (e.g. `heart.svg`), relative to products.json |
+| `svg_file` | outline for `SVG` (e.g. `shapes/heart.svg`), relative to catalog.json |
 | `size_mm`, `radius_km` | model size; area = radius from centre to each edge |
 | `plate`, `text_layout` | `SOLID_PLATE` + `OUTER_EDGE` etc. (rules checked on load) |
 | `text_size`, `title_size`, `font` | font size and a .ttf path (needed on Linux) |
@@ -78,7 +79,8 @@ One entry per listing or variation; see `products.example.json`.
 | `pin`, `pin_cutout`, `pin_scale` | location products: pin on the exact spot |
 | `preset` | name of a saved TrailPrint3D sidebar preset, loaded first |
 | `props` | any other `scene.tp3d` property, e.g. `{"scaleElevation": 2}` |
-| `render` | `resolution`, `tilt_deg`, `transparent`, `color_type` |
+| `render` | proof previews: `resolution`, `tilt_deg`, `transparent`, `color_type` |
+| `listing` | listing photos: see `../products/README.md` |
 
 Shape facts the validator enforces (from the addon): heart, ellipse and SVG
 outlines can't carry text; OUTER_EDGE / FRONT_FACE / CURVED need a

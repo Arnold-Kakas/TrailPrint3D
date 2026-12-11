@@ -355,8 +355,9 @@ def run(job_path: str, result: dict) -> dict:
         raise RuntimeError("generation finished but no map object was found")
     result["stats"] = _map_stats(map_obj)
 
+    pin = None
     if job.get("pin"):
-        _place_pin(map_obj, job.get("pin_scale", 1.0), job.get("pin_cutout", False),
+        pin = _place_pin(map_obj, job.get("pin_scale", 1.0), job.get("pin_cutout", False),
                    tp3d.pinCutoutClearance, addon)
 
     result["files"] += _export(job["order_id"], out_dir, addon)
@@ -371,6 +372,20 @@ def run(job_path: str, result: dict) -> dict:
     blend = os.path.join(out_dir, f"{job['order_id']}.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend, copy=True)
     result["files"].append(os.path.basename(blend))
+
+    # Listing photos last: they restyle materials and add a studio, which
+    # must not end up in the print files or the saved .blend above.
+    if job.get("listing") is not None:
+        from listing_render import render_listing_photos  # noqa: E402
+
+        focus = None
+        if pin is not None:
+            lo, hi = _bbox([pin])
+            focus = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z))
+        result["status"] = "rendering listing"
+        _write_result(out_dir, result)
+        photos = render_listing_photos(job["order_id"], out_dir, _export_objects(), focus, job["listing"])
+        result["listing_photos"] = [os.path.relpath(p, out_dir) for p in photos]
     result["status"] = "done"
     return result
 

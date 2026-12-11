@@ -27,3 +27,6 @@ tp3d-translation-audit.ods
 
 # Order pipeline output (contains customer names/locations)
 /out/
+
+# Rendered listing photos (large, regenerate with --listing-photos)
+/products/*/photos/

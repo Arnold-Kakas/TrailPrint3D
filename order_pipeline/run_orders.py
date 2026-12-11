@@ -64,11 +64,16 @@ def blender_command(blender: str, job_json: Path) -> list[str]:
     return [blender, "--background", "--python-exit-code", "1", "--python", str(JOB_SCRIPT), "--", str(job_json)]
 
 
-def run_job(job: Job, out_root: Path, blender: str, timeout: int) -> dict:
+QUICK_LISTING = {"resolution": [1200, 900], "samples": 24}
+
+
+def run_job(job: Job, out_root: Path, blender: str, timeout: int, listing: dict | None = None) -> dict:
     out_dir = out_root / job.order_id
     out_dir.mkdir(parents=True, exist_ok=True)
     job_json = out_dir / "job.json"
     payload = dict(job.data, out_dir=str(out_dir))
+    if listing is not None:
+        payload["listing"] = listing
     job_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     result_file = out_dir / "result.json"
     if result_file.exists():
@@ -152,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--validate-only", action="store_true", help="check orders, generate nothing")
     ap.add_argument("--skip-review", action="store_true", help="do not generate orders that need review")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds per order (default 1800)")
+    ap.add_argument("--listing-photos", action="store_true",
+                    help="also render listing photos; copies them to <products dir>/<product>/photos/")
+    ap.add_argument("--quick", action="store_true", help="listing photos at low resolution/samples, to check framing")
     args = ap.parse_args(argv)
 
     products = load_products(args.products)
@@ -180,7 +188,18 @@ def main(argv: list[str] | None = None) -> int:
         runnable = job.status == "ok" or (job.status == "review" and not args.skip_review)
         if runnable:
             print(f"--> generating {job.order_id} ...", flush=True)
-            result = run_job(job, out_root, blender, args.timeout)
+            listing = None
+            if args.listing_photos:
+                listing = dict(job.data.get("listing_settings", {}))
+                if args.quick:
+                    listing.update(QUICK_LISTING)
+            result = run_job(job, out_root, blender, args.timeout, listing)
+            if result.get("listing_photos"):
+                photos_dir = Path(args.products).resolve().parent / job.data["product"] / "photos"
+                photos_dir.mkdir(parents=True, exist_ok=True)
+                for rel in result["listing_photos"]:
+                    shutil.copy2(out_root / job.order_id / rel, photos_dir / Path(rel).name)
+                print(f"    {len(result['listing_photos'])} listing photos -> {photos_dir}")
             row.update(result=result.get("status", ""), error=result.get("error", ""),
                        seconds=result.get("seconds", ""), files=" ".join(result.get("files", [])))
             if result.get("status") == "done":

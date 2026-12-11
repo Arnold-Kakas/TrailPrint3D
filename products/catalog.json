@@ -1,5 +1,5 @@
 {
-  "_comment": "One entry per listing/variation. texts: slot -> template; {names} {date} {place} {coords} {coords_short} {coords_dms} {lat} {lon} or any orders.csv column. personalization_format: how to split the buyer's free-text box ('Anna & Marek | 14.02.2019 | Bratislava').",
+  "_comment": "Product catalog: one entry per listing/variation. Keys are product ids used in orders.csv and as folder names (products/<id>/photos/). listing: overrides for listing-photo renders (resolution, samples, views, backdrop). texts: slot -> template; {names} {date} {place} {coords} {coords_short} {coords_dms} {lat} {lon} or any orders.csv column. personalization_format: how to split the buyer's free-text box ('Anna & Marek | 14.02.2019 | Bratislava').",
 
   "where-we-met-hex-120": {
     "type": "location",
@@ -34,7 +34,7 @@
   "home-heart-100": {
     "type": "location",
     "shape": "SVG",
-    "svg_file": "heart.svg",
+    "svg_file": "shapes/heart.svg",
     "size_mm": 100,
     "radius_km": 0.6,
     "plate": "SOLID_PLATE",

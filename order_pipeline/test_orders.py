@@ -62,7 +62,7 @@ class ParseLocation(unittest.TestCase):
 
 class Products(unittest.TestCase):
     def test_example_products_valid(self):
-        products = orders.load_products(HERE / "products.example.json")
+        products = orders.load_products(HERE.parent / "products" / "catalog.json")
         self.assertIn("where-we-met-hex-120", products)
 
     def test_heart_cannot_have_text(self):

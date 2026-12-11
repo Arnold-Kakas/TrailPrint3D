@@ -405,6 +405,7 @@ def build_job(row: dict, products: dict, base_dir: Path | None = None) -> Job:
         "font": prod.get("font", ""),
         "svg_file": prod.get("svg_file", ""),
         "render": dict(prod.get("render", {})),
+        "listing_settings": dict(prod.get("listing", {})),
     }
 
     # --- location / gpx ----------------------------------------------------
